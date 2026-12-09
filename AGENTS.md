@@ -166,16 +166,21 @@ options live in `vite.config.ts` inside the `sveltekit()` plugin.
   iMessage/Slack/Discord depend on it).
 - **Favicon: required, designed per the `icons` skill** ("A project's own
   icon": subject + function, composed from the sets, never stock). Replace
-  `src/lib/assets/favicon.svg` (keep SVG; it's wired in `+layout.svelte`).
-  Shipping the template default or a blank favicon to prod is a bug.
+  `src/lib/assets/favicon.svg` as the source artwork. The homepage
+  advertises the generated 192×192 `/icon-192.png` for tabs and Google
+  Search. Keep its URL stable and publicly crawlable on public sites.
+  Preview a circular crop at 16-32 px on light and dark backgrounds. Use
+  a full-bleed background in the brand palette so the crop has no white
+  padding or halo. The template placeholder must be replaced before launch.
+  [Google Search favicon guidance](https://developers.google.com/search/docs/appearance/favicon-in-search)
 - **`static/robots.txt`** ships allow-all; **`static/llms.txt`** describes
   the site for LLM crawlers - fill its CHANGEMEs alongside the titles.
 - **Homescreen install is baked in**: `static/manifest.webmanifest`
   (fill name/short_name, colors match the background tokens),
   `static/icon-192.png` + `icon-512.png` + `apple-touch-icon.png` (180), and
   the iOS metas in `app.html` (`apple-mobile-web-app-title` CHANGEME). After
-  the favicon is final, `scripts/generate-icons.sh [bg]` renders all three
-  PNGs from it (macOS Quick Look, zero deps) - give the favicon's strokes/
+  the source artwork is final, `scripts/generate-icons.sh [bg] [glyph-scale]` renders all three
+  PNGs from it (macOS sips, zero deps) - give the favicon's strokes/
   fills explicit attributes, a rasterizer ignores its `<style>` rules.
   Shipping the placeholders to prod is a bug, same as the favicon. Private
   site → `cf-access.py --pwa` so iOS can fetch the icon (above).
@@ -185,10 +190,8 @@ options live in `vite.config.ts` inside the `sveltekit()` plugin.
   390-wide screenshot before calling a page done (dashboards: the
   `dashboards` skill's mobile rules).
 - **theme-color** metas in `src/app.html` (light + dark) - match them to the
-  site's background tokens in `layout.css`. A favicon that needs its colors to flip
-  can embed a `prefers-color-scheme` `<style>`, but the icon rasterizer
-  renders the dark branch - prefer one unconditional palette that works on
-  both, or pass `generate-icons.sh` a background that suits the dark one.
+  site's background tokens in `layout.css`. Use one unconditional favicon
+  palette that reads on both backgrounds.
 - **Error page**: `src/routes/+error.svelte` renders 404/500 with the site's
   theme tokens - restyle it with the site, don't delete it.
 - **Version label**: `+layout.svelte` shows `v<version>` in small muted text
