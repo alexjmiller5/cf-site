@@ -214,6 +214,11 @@ options live in `vite.config.ts` inside the `sveltekit()` plugin.
 - **Sitemap**: content sites fill the routes list in
   `src/routes/sitemap.xml/+server.ts` and uncomment the Sitemap line in
   robots.txt; dashboards/personal tools delete that route dir instead.
+- **AutoSEO is optional for public sites that publish articles.** When the
+  project opts in, ask the agent to use `$seo-connect` from this checkout.
+  Start with a private fixture preview. Keep the existing sitemap routes
+  and derive article entries from published content. Follow the skill for
+  pairing and verification. A scaffold does not provision or connect AutoSEO.
 - **Analytics: PostHog, OPT-IN per project** (house standard when wanted -
   every adopting app gets its OWN PostHog Cloud project). The wiring ships
   in `src/lib/analytics.ts` + `+layout.svelte`; at scaffold time ASK Alex
