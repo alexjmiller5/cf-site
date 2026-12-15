@@ -81,6 +81,9 @@ template for every site, dashboard, and site-attached backend.
   `'*-<site>.<subdomain>.workers.dev'` to cover Workers preview URLs too).
   `--dry-run` prints the plan without touching anything. Re-running
   converges - it is the source of truth for who can reach the site.
+  - Human browser sign-in defaults to a Cloudflare account or email one-time
+    PIN, with a one-month application session. Enable both methods to let
+    the same browser reuse an eligible organization sign-in across apps.
   - Machine callers (CI smoke tests, cron pokes) use Access **Service
     Tokens** (`CF-Access-Client-Id`/`CF-Access-Client-Secret` headers), not
     a human policy.
