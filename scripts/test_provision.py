@@ -11,6 +11,7 @@ import provision
 
 @contextmanager
 def provider(accounts, account=""):
+    worker_name = provision.NAME
     requests = []
     client = httpx.Client
 
@@ -20,9 +21,11 @@ def provider(accounts, account=""):
             raise AssertionError("Provisioning must preserve the working token")
         if request.url.path.endswith("/accounts"):
             result = [{"id": value} for value in accounts]
+        elif request.url.path.endswith("/workers/scripts"):
+            result = [{"id": worker_name, "tag": "tag"}]
         elif request.url.path.endswith("permission_groups"):
             result = [{"name": name, "id": name} for name in [
-                "Workers Scripts Write", "Workers R2 Storage Write", "D1 Write",
+                "Individual Workers Editor", "Workers R2 Storage Write", "D1 Write",
             ]]
         elif request.method == "POST":
             result = {"id": "new-id", "value": "fixture-token"}
@@ -43,6 +46,12 @@ def provider(accounts, account=""):
 
 
 class ProvisionTest(unittest.TestCase):
+    def test_missing_worker_cannot_mint(self):
+        with provider([], "selected-account") as (requests, _), patch.object(provision, "NAME", "absent"):
+            with self.assertRaises(RuntimeError):
+                provision.mint_deploy_token()
+            self.assertFalse(any(r.method == "POST" for r in requests))
+
     def test_replacements_preserve_working_token_and_only_grant_script_writes(self):
         with provider([], "selected-account") as (requests, read):
             self.assertEqual(provision.mint_deploy_token(), "fixture-token")
@@ -50,12 +59,13 @@ class ProvisionTest(unittest.TestCase):
             read.assert_not_called()
         bodies = [json.loads(r.content) for r in requests if r.method == "POST"]
         self.assertEqual(len(bodies), 2)
-        self.assertNotEqual(bodies[0]["name"], bodies[1]["name"])
+        self.assertEqual([b["name"] for b in bodies], [provision.NAME + "-deploy"] * 2)
+        self.assertTrue(all(r.url.path.endswith("/accounts/selected-account/tokens") for r in requests if r.method == "POST"))
         for body in bodies:
             self.assertEqual(body["policies"], [{
                 "effect": "allow",
-                "resources": {"com.cloudflare.api.account.selected-account": "*"},
-                "permission_groups": [{"id": "Workers Scripts Write"}],
+                "resources": {"com.cloudflare.api.account.selected-account": {"com.cloudflare.edge.worker.script.tag": "*"}},
+                "permission_groups": [{"id": "Individual Workers Editor"}],
             }])
         self.assertFalse(any(r.url.path.endswith("/accounts") for r in requests))
 
@@ -65,7 +75,7 @@ class ProvisionTest(unittest.TestCase):
             provision.mint_deploy_token()
         body = json.loads(next(r.content for r in requests if r.method == "POST"))
         self.assertEqual(body["policies"][0]["resources"], {
-            "com.cloudflare.api.account.discovered-account": "*",
+            "com.cloudflare.api.account.discovered-account": {"com.cloudflare.edge.worker.script.tag": "*"},
         })
 
     def test_ambiguous_or_missing_account_cannot_mint(self):

@@ -112,10 +112,11 @@ template for every site, dashboard, and site-attached backend.
   credential. Record owned resources and approved service APIs here during
   setup. Access another app's data through its scoped service API, not that
   app's backing database or bucket credentials.
-- `scripts/provision.py` defaults to Workers Scripts Write on exactly one
-  account. Set `CLOUDFLARE_ACCOUNT_ID` to choose it; automatic discovery only
-  succeeds when the provisioning identity sees one account. Cloudflare
-  enforces Workers Scripts Write at account scope, not per Worker.
+- Set `NAME` to the project slug. Create the empty Worker first using
+  operator access. `scripts/provision.py` resolves its stable tag and mints
+  an account API token named `<slug>-deploy` with Individual Workers Editor
+  on that Worker alone. Missing Workers fail closed. Select the account with
+  `CLOUDFLARE_ACCOUNT_ID` when the operator sees multiple accounts.
 - `CF_PROVISION_TOKEN` optionally supplies the operator's minting credential;
   otherwise the provisioner reads the operator's configured 1Password item.
   The operator credential stays outside the project's CI/runtime secrets.
@@ -337,7 +338,7 @@ tests exist.
    bullet above).
 7. `scripts/provision.py`: set `NAME` to the project slug and select the
    deployment account with `CLOUDFLARE_ACCOUNT_ID` when it is ambiguous.
-   Keep the Workers Scripts Write default; add only permissions proven
+   Keep the individual Worker grant; add only permissions proven
    necessary for this project's deployment steps, per the ownership rules
    above. Record its resources and service dependencies in this file.
    Machine-mintable secrets never prompt - `op-project-bootstrap` calls it
